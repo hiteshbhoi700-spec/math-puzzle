@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Math Master</title>
+<style>
+:root{--bg1:#fdc93c;--bg2:#f59e0b;--ink:#241a06;--card:#fbf7ea;--tile:#e9c85a;--tileb:#b8921f;--ok:#26a64e;--bad:#c0281c;--muted:#8a7a4a;--lock:rgba(0,0,0,.12);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#3a2a06;--bg2:#1c1403;--ink:#fff3cf;--card:#2b2209;--tile:#6b5416;--tileb:#d9a920;--muted:#c9b672;--lock:rgba(255,255,255,.08)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:linear-gradient(var(--bg1),var(--bg2)) fixed;color:var(--ink);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;display:flex;justify-content:center}
+main{width:100%;max-width:440px;padding:16px;display:flex;flex-direction:column;gap:12px}
+h1{margin:0;font-size:2.2rem;text-align:center}
+h2{margin:14px 0 6px;font-size:1.05rem}
+button{font:inherit;color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.lv{height:48px;border-radius:14px;border:0;background:var(--card);font-weight:800;font-size:1.05rem;box-shadow:0 3px 0 rgba(0,0,0,.18);position:relative}
+.lv.done{background:var(--ok);color:#fff}
+.lv:disabled{background:var(--lock);box-shadow:none;color:var(--muted);cursor:default}
+.top{display:flex;align-items:center;justify-content:space-between;font-weight:800}
+.x{width:42px;height:42px;border-radius:50%;border:2px solid var(--tileb);background:var(--card);font-size:1.2rem}
+.time{font-size:2.4rem;color:var(--bad)}
+.time.low{animation:p .5s infinite alternate}
+@keyframes p{to{transform:scale(1.1)}}
+.bar{height:8px;background:rgba(0,0,0,.15);border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--ink);transition:width .2s linear}
+.card{background:var(--card);border-radius:22px;padding:16px 10px;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.15)}
+.card small{color:var(--muted)}
+.target{display:inline-block;margin:4px 0 14px;padding:4px 26px;border-radius:16px;background:rgba(0,0,0,.08);font-size:3.2rem;font-weight:900}
+.eq{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px}
+.n,.slot{min-width:46px;height:50px;padding:0 8px;border-radius:14px;background:var(--tile);border:2px solid var(--tileb);font-size:1.6rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.slot{background:transparent;border-style:dashed}
+.slot.op{border-radius:50%;width:48px;min-width:48px;padding:0}
+.slot.set{border-style:solid;background:var(--card)}
+.slot.sel{outline:3px solid var(--ink);outline-offset:2px}
+.card.shake{animation:s .35s}
+.card.good{outline:4px solid var(--ok)}
+@keyframes s{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+.pad{display:grid;gap:8px}
+.row{display:grid;gap:8px;grid-template-columns:repeat(var(--c),1fr)}
+.key{height:56px;border-radius:16px;border:0;background:var(--card);font-size:1.7rem;font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.key:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
+.key.o{background:var(--ink);color:var(--bg1)}
+.key.c{font-size:1.1rem}
+.main{width:100%;padding:14px;border:0;border-radius:40px;background:var(--ink);color:var(--bg1);font-weight:900;font-size:1.2rem}
+.main.alt{background:var(--card);color:var(--ink)}
+.pop{align-self:center;background:var(--ok);color:#fff;font-weight:900;font-size:1.4rem;padding:6px 24px;border-radius:30px;opacity:0;transition:opacity .2s;min-height:0}
+.pop.show{opacity:1}.pop.neg{background:var(--bad)}
+.meta{text-align:center;font-weight:700;font-size:.95rem}
+.hint{text-align:center;opacity:.8;font-size:.9rem;margin:0}
+.adbox{height:200px;margin:10px 0;border-radius:14px;border:2px dashed var(--tileb);display:flex;align-items:center;justify-content:center;font-weight:800}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Math Master</h1>
+
+  <section id="adscr" hidden></section>
+
+  <section id="menu">
+    <p class="hint">Har level mein 10 sawal. 3 galti par level fail. Easy mein 30 second, Hard mein 1 minute har sawal par.</p>
+    <div class="card" id="lifebox"></div>
+    <div id="lvls"></div>
+  </section>
+
+  <section id="game" hidden>
+    <div class="top"><button class="x" id="back" aria-label="Menu">✕</button><span class="time" id="time">0:00</span><span id="lvl"></span></div>
+    <div class="bar" style="margin:10px 0"><i id="bar"></i></div>
+    <div class="meta" id="meta"></div>
+    <div class="card" id="card"><small>Target</small><br><span class="target" id="target">0</span><div class="eq" id="eq"></div></div>
+    <div class="pop" id="pop">+3 s</div>
+    <div class="pad" id="pad"></div>
+    <div id="end" hidden></div>
+  </section>
+</main>
+<script>
+const SYM=['+','−','×','÷'];
+const BANDS=[['Easy',1],['Medium',21],['Hard',41],['Expert',61],['Insane',81]];
+const $=id=>document.getElementById(id);
+let prog=0;
+try{prog=+localStorage.getItem('rm_prog')||0}catch(e){}
+function save(){try{localStorage.setItem('rm_prog',prog)}catch(e){}}
+let seen=new Set();try{seen=new Set(JSON.parse(localStorage.getItem('rm_seen')||'[]'))}catch(e){}
+function saveSeen(){try{localStorage.setItem('rm_seen',JSON.stringify([...seen]))}catch(e){}}
+let lives=0;try{lives=+localStorage.getItem('rm_lives')||0}catch(e){}
+function saveLives(){try{localStorage.setItem('rm_lives',lives)}catch(e){}}
+let stars={};try{stars=JSON.parse(localStorage.getItem('rm_stars')||'{}')}catch(e){}
+function saveStars(){try{localStorage.setItem('rm_stars',JSON.stringify(stars))}catch(e){}}
+let snd=true;try{snd=localStorage.getItem('rm_snd')!=='0'}catch(e){}
+let AC;
+function tone(f,d,t0,ty,v){if(!snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+(t0||0);v=v||.15;o.type=ty||'sine';o.frequency.value=f;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.start(t);o.stop(t+d)}catch(e){}}
+function vib(p){if(snd)try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+const sfx={key(){tone(520,.05,0,'triangle',.08)},ok(){tone(660,.12);tone(880,.18,.1);vib(30)},bad(){tone(180,.25,0,'sawtooth',.1);vib([60,40,60])},win(){[523,659,784,1047].forEach((f,i)=>tone(f,.2,i*.12));vib([40,30,40,30,80])}};
+let daily={last:'',streak:0};try{daily=JSON.parse(localStorage.getItem('rm_daily'))||daily}catch(e){}
+const dstr=t=>new Date(t).toLocaleDateString('en-CA');
+function nextStreak(){return daily.last==dstr(Date.now()-864e5)?daily.streak+1:1}
+function claim(){
+  daily.streak=nextStreak();daily.last=dstr(Date.now());
+  lives+=daily.streak%7==0?3:1;saveLives();
+  try{localStorage.setItem('rm_daily',JSON.stringify(daily))}catch(e){}
+  sfx.win();showMenu();
+}
+function lifeUI2(){
+  const b=$('lifebox'),ns=nextStreak(),tot=Object.values(stars).reduce((a,x)=>a+x,0);
+  const d=daily.last==dstr(Date.now())?'<p class="hint">🔥 Streak: '+daily.streak+' din. Kal wapas aana!</p>':'<button class="main" id="dly" style="margin:10px 0">🎁 Aaj ka inaam: +'+(ns%7==0?3:1)+' ❤ (Din '+ns+')</button>';
+  b.innerHTML='<small>Aapki lifeline</small><br><b style="font-size:1.9rem">❤ '+lives+'</b> &nbsp; <b style="font-size:1.3rem">⭐ '+tot+'</b>'+d+'<div class="row" style="--c:2"><button class="key c" data-a="5">5 ad dekho<br>= 3 ❤</button><button class="key c" data-a="10">10 ad dekho<br>= 6 ❤</button></div><button class="key c" id="sndb" style="width:100%;height:40px;margin-top:8px">'+(snd?'🔊 Sound: ON':'🔇 Sound: OFF')+'</button>';
+  b.querySelectorAll('button[data-a]').forEach(x=>x.onclick=()=>{const n=+x.dataset.a;watchAds(n,()=>{lives+=n/5*3;saveLives();showMenu()})});
+  const dl=$('dly');if(dl)dl.onclick=claim;
+  $('sndb').onclick=()=>{snd=!snd;try{localStorage.setItem('rm_snd',snd?'1':'0')}catch(e){}sfx.key();lifeUI2()};
+}
+function hint(){
+  if(!running||!P)return;
+  running=false;
+  showAd(()=>{
+    const s=slots().find(x=>val(x)===null);
+    if(s){if(s.t=='o')oIn[s.i]=P.o[s.i];else nIn[s.i]=P.n[s.i]}
+    sel=firstEmpty();render();running=true;
+    if(!sel)check();
+  },'Hint ke liye ad');
+}
+function band(L){let b=BANDS[0][0];for(const x of BANDS)if(L>=x[1])b=x[0];return b}
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* ---------- menu ---------- */
+function showMenu(){
+  clearInterval(timer);running=false;
+  $('game').hidden=true;$('menu').hidden=false;
+  let h='';
+  BANDS.forEach((b,bi)=>{
+    h+='<h2>'+b[0]+' · Level '+b[1]+'–'+(b[1]+19)+'</h2><div class="grid">';
+    for(let L=b[1];L<b[1]+20;L++){
+      const locked=L>prog+1;
+      h+='<button class="lv'+(L<=prog?' done':'')+'" data-l="'+L+'"'+(locked?' disabled':'')+'>'+(locked?'🔒':L+'<small style="display:block;font-size:.65rem;line-height:1">'+'⭐'.repeat(stars[L]||0)+'</small>')+'</button>';
+    }
+    h+='</div>';
+  });
+  $('lvls').innerHTML=h;lifeUI2();
+  $('lvls').querySelectorAll('.lv').forEach(b=>b.onclick=()=>startLevel(+b.dataset.l));
+}
+
+/* ---------- puzzle generation ---------- */
+function cfg(L){
+  return{
+    len:L<=10?3:L<=35?4:L<=70?5:6,
+    nops:4,
+    max:L<=30?9:L<=60?12:20,
+    hid:L<=60?0:Math.min(4,1+Math.floor((L-61)/12)),
+    time:Math.round(30+(L-1)*30/99)
+  };
+}
+function calc(n,o){
+  let r=n[0];
+  for(let i=0;i<o.length;i++){
+    const v=n[i+1];
+    if(o[i]==0)r+=v;else if(o[i]==1)r-=v;else if(o[i]==2)r*=v;else{if(v==0)return NaN;r/=v}
+  }
+  return r;
+}
+function makePuzzle(L,k){
+  const c=cfg(L),ri=m=>Math.floor(Math.random()*m);
+  for(let t=0;t<2000;t++){
+    const n=Array.from({length:c.len},()=>1+ri(c.max));
+    const o=Array.from({length:c.len-1},()=>ri(c.nops));
+    let r=n[0],ok=true;
+    for(let i=0;i<o.length&&ok;i++){
+      const v=n[i+1];
+      if(o[i]==0)r+=v;else if(o[i]==1)r-=v;else if(o[i]==2)r*=v;
+      else{if(r%v){ok=false}else r/=v}
+      if(r<0||r>999)ok=false;
+    }
+    if(!ok||r<1)continue;
+    const sig=n.join(',')+'='+r;
+    if(seen.has(sig)&&t<1500)continue;
+    const cand=n.map((v,i)=>v<=9?i:-1).filter(i=>i>=0);
+    const hid=Array(c.len).fill(false);
+    for(let h=0;h<c.hid&&cand.length;h++){hid[cand.splice(ri(cand.length),1)[0]]=true}
+    seen.add(sig);saveSeen();return{n,o,hid,target:r,nops:c.nops};
+  }
+}
+
+/* ---------- game ---------- */
+let L,k,miss,time,P,nIn,oIn,sel,timer,running;
+function startLevel(l){
+  L=l;k=0;miss=0;time=cfg(L).time;running=true;
+  $('menu').hidden=true;$('game').hidden=false;$('end').hidden=true;$('pad').hidden=false;
+  $('lvl').textContent='Level '+L;
+  nextPuzzle();
+  clearInterval(timer);timer=setInterval(tick,100);
+}
+function hud(){$('meta').textContent=band(L)+' · Question '+(k+1)+' / 10   '+'❤'.repeat(3-miss)+'🖤'.repeat(miss)}
+function nextPuzzle(){
+  P=makePuzzle(L,k);time=cfg(L).time;
+  nIn=P.n.map((v,i)=>P.hid[i]?null:v);
+  oIn=Array(P.n.length-1).fill(null);
+  hud();
+  $('target').textContent=P.target;
+  sel=firstEmpty();
+  buildPad();render();
+}
+function slots(){const s=[];P.n.forEach((v,i)=>{if(P.hid[i])s.push({t:'n',i});if(i<oIn.length)s.push({t:'o',i})});return s}
+const val=s=>s.t=='n'?nIn[s.i]:oIn[s.i];
+function firstEmpty(){return slots().find(s=>val(s)===null)||null}
+function render(){
+  const eq=$('eq');eq.innerHTML='';
+  P.n.forEach((v,i)=>{
+    if(P.hid[i])eq.appendChild(slotBtn({t:'n',i}));
+    else{const s=document.createElement('span');s.className='n';s.textContent=v;eq.appendChild(s)}
+    if(i<oIn.length)eq.appendChild(slotBtn({t:'o',i}));
+  });
+}
+function slotBtn(s){
+  const b=document.createElement('button'),v=val(s);
+  b.className='slot'+(s.t=='o'?' op':'')+(v!==null?' set':'')+(sel&&sel.t==s.t&&sel.i==s.i?' sel':'');
+  b.textContent=v===null?'?':(s.t=='o'?SYM[v]:v);
+  b.onclick=()=>{sel=s;render()};
+  return b;
+}
+function buildPad(){
+  const pad=$('pad');pad.innerHTML='';
+  const any=P.hid.some(Boolean);
+  if(any){
+    const r=document.createElement('div');r.className='row';r.style.setProperty('--c',5);
+    for(let d=1;d<=9;d++){const b=key(d,'');b.onclick=()=>fill('n',d);r.appendChild(b)}
+    pad.appendChild(r);
+  }
+  const r2=document.createElement('div');r2.className='row';r2.style.setProperty('--c',P.nops+1);
+  for(let o=0;o<P.nops;o++){const b=key(SYM[o],'o');b.onclick=()=>fill('o',o);r2.appendChild(b)}
+  const c=key('Clear','c');c.onclick=()=>{nIn=P.n.map((v,i)=>P.hid[i]?null:v);oIn.fill(null);sel=firstEmpty();render()};
+  r2.appendChild(c);pad.appendChild(r2);
+  const h=key('💡 Hint (ad dekho)','c');h.style.cssText='width:100%;background:transparent;box-shadow:none;border:2px dashed var(--tileb)';h.onclick=hint;pad.appendChild(h);
+}
+function key(t,cls){const b=document.createElement('button');b.className='key '+cls;b.textContent=t;return b}
+function fill(type,v){
+  if(!running)return;sfx.key();
+  let s=(sel&&sel.t==type)?sel:slots().find(x=>x.t==type&&val(x)===null)||slots().find(x=>x.t==type);
+  if(!s)return;
+  if(type=='n')nIn[s.i]=v;else oIn[s.i]=v;
+  sel=firstEmpty();render();
+  if(!sel)check();
+}
+function pop(t,neg){const p=$('pop');p.textContent=t;p.className='pop show'+(neg?' neg':'');setTimeout(()=>p.className='pop',700)}
+function check(){
+  const card=$('card');
+  if(Math.abs(calc(nIn,oIn)-P.target)<1e-9){
+    running=false;k++;card.classList.add('good');pop('Sahi!');sfx.ok();
+    setTimeout(()=>{card.classList.remove('good');if(k>=10)win();else{running=true;nextPuzzle()}},400);
+  }else{
+    miss++;pop('Galat',true);card.classList.add('shake');sfx.bad();hud();if(miss>=3){running=false;setTimeout(lose,450);return}
+    setTimeout(()=>{card.classList.remove('shake');nIn=P.n.map((v,i)=>P.hid[i]?null:v);oIn.fill(null);sel=firstEmpty();render()},350);
+  }
+}
+function timeUp(){
+  miss++;k++;hud();pop('Time up',true);running=false;sfx.bad();
+  if(miss>=3){setTimeout(lose,500);return}
+  if(k>=10){win();return}
+  setTimeout(()=>{running=true;nextPuzzle()},500);
+}
+function tick(){
+  if(!running)return;
+  time-=0.1;
+  if(time<=0){time=0;timeUp();return}
+  const s=Math.ceil(time);
+  $('time').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  $('time').classList.toggle('low',time<8);
+  $('bar').style.width=Math.min(100,time/cfg(L).time*100)+'%';
+}
+function endCard(title,sub,btns){
+  running=false;clearInterval(timer);
+  $('pad').hidden=true;const e=$('end');e.hidden=false;
+  e.innerHTML='<div class="card"><h2 style="margin:0">'+title+'</h2><p>'+sub+'</p></div><br>';
+  btns.forEach(([t,f,alt])=>{const b=document.createElement('button');b.className='main'+(alt?' alt':'');b.textContent=t;b.onclick=f;b.style.marginBottom='8px';e.appendChild(b)});
+}
+function win(){
+  if(L>prog){prog=L;save()}
+  const st=miss==0?3:miss==1?2:1;
+  if((stars[L]||0)<st){stars[L]=st;saveStars()}
+  sfx.win();
+  const btns=L<100?[['Next level',()=>startLevel(L+1)],['Menu',showMenu,1]]:[['Menu',showMenu]];
+  endCard(L==100?'Aapne sab 100 level jeet liye!':'Level '+L+' complete','<div style="font-size:2.2rem">'+'⭐'.repeat(st)+'☆'.repeat(3-st)+'</div>'+(L==100?'Math Master champion.':'Level '+(L+1)+' khul gaya.'),btns);
+}
+function lifeUI(){
+  const b=$('lifebox');
+  b.innerHTML='<small>Aapki lifeline</small><br><b style="font-size:1.9rem">❤ '+lives+'</b><div class="row" style="--c:2;margin-top:10px"><button class="key c" data-a="5">5 ad dekho<br>= 3 ❤</button><button class="key c" data-a="10">10 ad dekho<br>= 6 ❤</button></div>';
+  b.querySelectorAll('button').forEach(x=>x.onclick=()=>{const n=+x.dataset.a;watchAds(n,()=>{lives+=n/5*3;saveLives();showMenu()})});
+}
+function watchAds(n,done){let i=1;(function nxt(){if(i>n){done();return}showAd(()=>{i++;nxt()},'Ad '+i+' / '+n)})()}
+function useLife(){
+  lives--;saveLives();miss=2;
+  $('end').hidden=true;$('pad').hidden=false;
+  if(k>=10){win();return}
+  running=true;nextPuzzle();
+  clearInterval(timer);timer=setInterval(tick,100);
+}
+function lose(){
+  running=false;clearInterval(timer);
+  showAd(()=>{
+    const b=[['Retry',()=>startLevel(L)],['Menu',showMenu,1]];
+    if(lives>0)b.unshift(['❤ Lifeline use karo ('+lives+')',useLife]);
+    endCard('3 galtiyan','Lifeline se isi level mein aage badho, ya Retry karo.',b);
+  });
+}
+function showAd(done,label){
+  /* YAHAN apna real ad SDK (AdMob) lagana hai. Abhi placeholder hai. */
+  const gv=!$('game').hidden,mv=!$('menu').hidden,a=$('adscr');
+  $('game').hidden=true;$('menu').hidden=true;a.hidden=false;let s=5;
+  a.innerHTML='<div class="card"><small>'+(label||'Ad')+'</small><div class="adbox">Yahan aapka ad aayega</div><p id="adt">Skip in 5</p></div>';
+  const iv=setInterval(()=>{s--;if(s>0){$('adt').textContent='Skip in '+s}else{clearInterval(iv);a.hidden=true;$('game').hidden=!gv;$('menu').hidden=!mv;done()}},1000);
+}
+$('back').onclick=showMenu;
+showMenu();
+</script>
+</body>
+</html>
